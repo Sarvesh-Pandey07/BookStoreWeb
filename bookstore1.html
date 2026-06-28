@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Wholesale Bookstore</title>
+  <link rel="icon" type="image/png" href="https://img.magnific.com/free-vector/cartoon-bookstore-interior-with-books-shelves_107791-20532.jpg?semt=ais_hybrid&w=740&q=80">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Header -->
+  <header>
+    <h1>📚 Pandey Ji Wholesale Bookstore</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Books Catalog</a>
+      <a href="order.html">Place Order</a>
+      <a href="admin.html">Admin Panel</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <!-- Banner -->
+  <section class="banner">
+    <h2>Welcome to Your Trusted Wholesale Bookstore</h2>
+    <p>Order books in bulk at the best prices!</p>
+  </section>
+
+  <!-- Featured Books -->
+  
+
+  <div id="book-list"></div>
+  <div class="form-container" style="margin-top: 30px; padding: 20px; background: #f9f9f9; border-radius: 8px;">
+    <h4>Add / Edit Book</h4>
+    <form id="book-form">
+        <input type="text" id="title" placeholder="Book Title" required style="margin: 5px; padding: 8px;">
+        <input type="text" id="author" placeholder="Author" required style="margin: 5px; padding: 8px;">
+        <input type="number" id="price" placeholder="Price" required style="margin: 5px; padding: 8px;">
+        <input type="number" id="stock" placeholder="Stock" required style="margin: 5px; padding: 8px;">
+        <button type="submit" style="padding: 8px 15px; background: #e67e22; color: #fff; border: none; cursor: pointer;">Save Book</button>
+    </form>
+</div>
+
+
+<script>
+    // 1. Load books from your backend server.js and display them on page
+    async function loadBooks() {
+        try {
+            const response = await fetch('/api/books');
+            const books = await response.json();
+            
+            // Look for a place to render your books. If you don't have a grid yet, 
+            // this console log will show you your live backend database list.
+            console.log("Live books inside books.json database:", books);
+        } catch (err) {
+            console.error("Error connecting to backend database:", err);
+        }
+    }
+
+    // 2. Watch for the form submit click and send it to the server
+    const form = document.getElementById('book-form');
+    if (form) {
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const titleVal = document.getElementById('title').value;
+            const authorVal = document.getElementById('author').value;
+            const priceVal = document.getElementById('price').value;
+            const stockVal = document.getElementById('stock').value;
+
+            const newBook = {
+                title: titleVal,
+                author: authorVal,
+                price: Number(priceVal),
+                stock: Number(stockVal),
+                image: "rich-dad-poor-dad-10.jpg" // Fallback photo placeholder
+            };
+
+            try {
+                // This line actively sends your text entries to server.js
+                const response = await fetch('/api/books', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newBook)
+                });
+
+                if (response.ok) {
+                    alert(`"${titleVal}" successfully saved to your server backend!`);
+                    form.reset();
+                    loadBooks(); // Refresh database checklist
+                } else {
+                    alert("The backend server received the request but failed to write it.");
+                }
+            } catch (error) {
+                console.error("Network error trying to contact server.js:", error);
+                alert("Could not reach server. Is your VS Code terminal running?");
+            }
+        });
+    }
+
+    // Run this when the browser loads up
+    loadBooks();
+</script>
+
+
+
+  <!-- Footer -->
+  <footer>
+    <h5><bold>Contact Us;88818xyz</bold></h5>
+    <h5>Address:Shastri Nagar, gorakhnath , Gorakhpur.</h5>
+    <h6>Email:sp7472717@gmail.com</h6>
+    <p>© 2026 Sarvesh Wholesale Bookstore</p>
+  </footer>
+
+</body>
+</html>
